@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroField AI | Smart Farm Intelligence</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0c1712;
+  --glass: rgba(18, 32, 24, 0.62);
+  --glass-strong: rgba(16, 30, 22, 0.78);
+  --glass-card: rgba(20, 36, 27, 0.56);
+  --border: rgba(197, 242, 119, 0.16);
+  --border-soft: rgba(255, 255, 255, 0.11);
+  --text: #f0f7ef;
+  --muted: #b5c9b8;
+  --lime: #c5f277;
+  --green: #69d697;
+  --blue: #83c9ef;
+  --orange: #f4bc74;
+  --red: #fca5a5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: "DM Sans", Arial, sans-serif;
+  min-height: 100vh;
+  background: var(--bg);
+  overflow-x: clip;
+}
+
+.photo-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(135deg, rgba(11, 24, 18, 0.58) 0%, rgba(19, 39, 27, 0.34) 48%, rgba(10, 22, 16, 0.68) 100%),
+    url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=80") center/cover no-repeat,
+    radial-gradient(ellipse at 20% 20%, #2b5434 0%, #102418 55%, #09140f 100%);
+  transform: scale(1.02);
+}
+
+.photo-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190, 225, 195, 0.18), transparent 48%),
+    linear-gradient(180deg, rgba(12, 26, 19, 0.28) 0%, rgba(8, 18, 13, 0.62) 100%);
+  pointer-events: none;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  gap: 20px;
+  min-height: 100vh;
+  padding: 18px 22px 24px 18px;
+}
+
+.sidebar {
+  position: sticky;
+  top: 18px;
+  height: calc(100vh - 36px);
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  padding: 20px 14px 14px;
+  background: linear-gradient(180deg, rgba(20, 36, 26, 0.72), rgba(11, 22, 16, 0.80));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 0 4px;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #c5f277, #7ad98c);
+  color: #142c19;
+  box-shadow: 0 6px 18px rgba(197, 242, 119, 0.25);
+}
+
+.brand strong {
+  font-family: Manrope, sans-serif;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  display: block;
+  line-height: 1.1;
+}
+
+.brand small, .eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--muted);
+}
+
+.nav-title {
+  margin: 0 10px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: rgba(197, 220, 200, 0.65);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav button {
+  color: #d7e6d8;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 500;
+  font-size: 13.5px;
+  transition: all 0.18s ease;
+}
+
+.nav button span {
+  width: 22px;
+  font-size: 17px;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.nav button.active {
+  color: var(--lime);
+  background: linear-gradient(90deg, rgba(197, 242, 119, 0.22), rgba(119, 215, 162, 0.08));
+  border-color: rgba(197, 242, 119, 0.30);
+  font-weight: 600;
+}
+
+.nav button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* SIDE AI VOICE ASSISTANT */
+.side-assistant {
+  margin-top: auto;
+  padding: 11px;
+  border-radius: 16px;
+  border: 1px solid rgba(197, 242, 119, 0.22);
+  background: rgba(12, 24, 18, 0.84);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  max-height: 335px;
+}
+
+.sa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sa-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bot-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  background: radial-gradient(circle at 30% 25%, #d6ff98, #4ba36d);
+  box-shadow: 0 4px 12px rgba(105, 214, 151, 0.28);
+  flex-shrink: 0;
+}
+
+.sa-title-wrap strong {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.15;
+}
+
+.sa-context {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sa-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.sa-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.sa-icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.sa-icon-btn.muted { color: var(--orange); border-color: rgba(244, 188, 116, 0.4); }
+
+.sa-langs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: rgba(8, 17, 12, 0.72);
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+}
+
+.sa-langs button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 999px;
+  transition: all 0.15s;
+}
+.sa-langs button.active {
+  background: var(--lime);
+  color: #142816;
+}
+
+.sa-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 118px;
+  min-height: 68px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.sa-msg {
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(27, 48, 35, 0.85);
+  border: 1px solid var(--border-soft);
+  color: #e4f2e5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.sa-msg.user {
+  align-self: flex-end;
+  background: rgba(74, 108, 46, 0.85);
+  color: var(--lime);
+  max-width: 92%;
+}
+
+.sa-status {
+  font-size: 10px;
+  color: var(--lime);
+  min-height: 13px;
+  display: none;
+}
+.sa-status.show { display: block; }
+
+.sa-input-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.sa-input-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 9px;
+  font-size: 11.5px;
+  border-radius: 9px;
+}
+
+.sa-mic-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid rgba(197, 242, 119, 0.35);
+  background: rgba(197, 242, 119, 0.14);
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  padding: 0;
+}
+.sa-mic-btn.listening {
+  background: rgba(248, 113, 113, 0.25);
+  border-color: #f87171;
+  color: #fca5a5;
+  animation: micPulse 1.1s infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(248, 113, 113, 0); }
+}
+
+.sa-send-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 0;
+  background: var(--lime);
+  color: #142816;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.sa-expand-btn {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.sa-expand-btn:hover { color: var(--lime); border-color: rgba(197, 242, 119, 0.3); }
+
+/* Mobile Floating AI Button & Drawer */
+.mobile-ai-fab {
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(197, 242, 119, 0.55);
+  background: linear-gradient(135deg, #c5f277, #69d697);
+  color: #122917;
+  font-size: 22px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  align-items: center;
+  justify-content: center;
+}
+
+.side-footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+main { min-width: 0; padding: 4px 4px 12px; }
+
+.topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.topbar h1 {
+  font-family: Manrope, sans-serif;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  margin: 3px 0 2px;
+  letter-spacing: -1px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.subtitle { margin: 0; font-size: 13px; color: rgba(235, 246, 236, 0.85); }
+.topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: rgba(18, 34, 25, 0.62);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pill.status { border-color: rgba(197, 242, 119, 0.35); color: var(--lime); }
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px rgba(197, 242, 119, 0.8);
+}
+
+.hero {
+  position: relative;
+  min-height: 225px;
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background:
+    linear-gradient(95deg, rgba(16, 33, 23, 0.90) 0%, rgba(16, 33, 23, 0.72) 44%, rgba(16, 33, 23, 0.12) 100%),
+    url("https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=1400&q=80") center/cover no-repeat,
+    linear-gradient(115deg, #1d3b27, #112419);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.30);
+}
+
+.hero-content { position: relative; z-index: 2; padding: 28px 32px; max-width: 490px; }
+
+.tag {
+  display: inline-block;
+  background: rgba(197, 242, 119, 0.16);
+  border: 1px solid rgba(197, 242, 119, 0.38);
+  color: var(--lime);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.hero h2 { font: 800 clamp(28px, 3.3vw, 44px)/1.06 Manrope, sans-serif; letter-spacing: -1.6px; margin: 12px 0 8px; }
+.hero h2 em { font-style: normal; color: var(--lime); }
+.hero p { font-size: 14px; color: #d6e6d7; line-height: 1.55; margin: 0 0 16px; }
+
+.hero-badge {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: rgba(12, 24, 17, 0.72);
+  border: 1px solid var(--border-soft);
+  backdrop-filter: blur(8px);
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.field-pulse {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 6px rgba(197, 242, 119, 0.25), 0 0 18px rgba(197, 242, 119, 0.85);
+  animation: pulse 2.6s infinite;
+  pointer-events: none;
+}
+.field-pulse.p1 { right: 24%; top: 34%; }
+.field-pulse.p2 { right: 14%; top: 54%; animation-delay: 0.9s; }
+.field-pulse.p3 { right: 34%; top: 62%; animation-delay: 1.6s; }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.28); opacity: 0.65; }
+}
+
+.primary {
+  background: var(--lime);
+  color: #142816;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 17px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: transform 0.15s, background 0.15s;
+}
+.primary:hover:not(:disabled) { background: #d6ff96; transform: translateY(-1px); }
+.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid var(--border-soft);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+}
+.secondary:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(197, 242, 119, 0.35); }
+
+.card {
+  border: 1px solid var(--border-soft);
+  background: var(--glass-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 18px;
+  min-width: 0;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+.metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.metric-label { color: #d6e6d8; font-size: 13px; font-weight: 500; }
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 17px;
+  background: rgba(197, 242, 119, 0.16);
+  color: var(--lime);
+}
+.icon.blue { background: rgba(131, 201, 239, 0.18); color: var(--blue); }
+.icon.green { background: rgba(105, 214, 151, 0.18); color: var(--green); }
+.icon.orange { background: rgba(244, 188, 116, 0.20); color: var(--orange); }
+
+.metric-value { font: 800 clamp(24px, 2.5vw, 34px) Manrope, sans-serif; letter-spacing: -1.2px; margin: 10px 0 4px; }
+.metric-foot { font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.mini-dots { display: inline-flex; gap: 4px; }
+.mini-dots i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+.chart-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-top: 16px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card-title { font: 700 17px Manrope, sans-serif; margin: 0; letter-spacing: -0.4px; }
+.muted { color: var(--muted); font-size: 12px; }
+.chart { width: 100%; display: block; margin-top: 10px; }
+.chart-caption { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+.soil-profile-body { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 14px; }
+
+.ring {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: conic-gradient(var(--lime) 0 72%, rgba(255, 255, 255, 0.14) 72% 100%);
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+.ring-inner {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: rgba(16, 30, 22, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring-inner strong { font-size: 26px; letter-spacing: -0.8px; }
+.ring-inner span { font-size: 10px; color: var(--muted); }
+
+.npk-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.npk-pill {
+  padding: 9px 6px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.06);
+}
+.npk-pill strong { display: block; font-size: 15px; color: var(--lime); }
+.npk-pill span { font-size: 10px; color: var(--muted); }
+.npk-pill.med { border-color: rgba(244, 188, 116, 0.35); background: rgba(244, 188, 116, 0.12); }
+.npk-pill.med strong { color: var(--orange); }
+.npk-pill.high { border-color: rgba(105, 214, 151, 0.35); background: rgba(105, 214, 151, 0.12); }
+.npk-pill.high strong { color: var(--green); }
+
+.section-header { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; gap: 10px; }
+.section-header h2 { font: 700 17px Manrope, sans-serif; margin: 0; }
+
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  color: var(--text);
+  padding: 14px 16px;
+  transition: transform 0.18s, border-color 0.18s;
+}
+.tool:hover { transform: translateY(-2px); border-color: rgba(197, 242, 119, 0.55); }
+.tool h3 { margin: 0 0 2px; font-size: 14px; }
+.tool p { margin: 0; font-size: 12px; color: var(--muted); }
+
+.alert {
+  border: 1px solid rgba(197, 242, 119, 0.28);
+  border-radius: 13px;
+  background: rgba(20, 38, 26, 0.68);
+  backdrop-filter: blur(12px);
+  color: #e0f0c9;
+  padding: 12px 16px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.view { display: none; }
+.view.active { display: block; animation: appear 0.25s ease; }
+@keyframes appear {
+  from { opacity: 0.5; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel { max-width: 1040px; }
+.panel h2 { margin: 4px 0 6px; letter-spacing: -0.6px; font-family: Manrope, sans-serif; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+label { display: block; font-size: 13px; color: #d6e6d8; margin: 12px 0; }
+input, select, textarea {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: rgba(11, 22, 16, 0.72);
+  margin-top: 6px;
+}
+
+.result { white-space: pre-wrap; line-height: 1.65; color: #e2f1e3; }
+.result:not(:empty) { border-top: 1px solid var(--border-soft); margin-top: 16px; padding-top: 14px; }
+
+/* Crop Scanner + YOLOv8 Dataset Integration */
+.scanner-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  margin-top: 14px;
+  align-items: start;
+}
+
+.upload {
+  border: 2px dashed rgba(197, 242, 119, 0.42);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(22, 42, 29, 0.55);
+}
+
+.canvas-stage {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: rgba(9, 18, 13, 0.85);
+  min-height: 210px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px;
+}
+.canvas-stage.show { display: flex; }
+#scanCanvas {
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 10px;
+  display: block;
+}
+
+.scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.diag-card {
+  border: 1px solid var(--border-soft);
+  background: rgba(13, 25, 19, 0.78);
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 12px;
+}
+
+.diag-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--border-soft);
+  background: rgba(197, 242, 119, 0.14);
+  color: var(--lime);
+}
+.badge.low { background: rgba(105, 214, 151, 0.16); color: var(--green); border-color: rgba(105, 214, 151, 0.4); }
+.badge.med { background: rgba(244, 188, 116, 0.16); color: var(--orange); border-color: rgba(244, 188, 116, 0.4); }
+.badge.high { background: rgba(252, 165, 165, 0.16); color: var(--red); border-color: rgba(252, 165, 165, 0.4); }
+
+.diag-card ul { margin: 8px 0 0; padding-left: 18px; color: #dceadc; font-size: 13px; line-height: 1.55; }
+.diag-card li { margin-bottom: 4px; }
+
+.sample-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sample-btn {
+  text-align: left;
+  background: rgba(13, 25, 19, 0.72);
+  border: 1px solid var(--border-soft);
+  border-radius: 11px;
+  padding: 10px 12px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.sample-btn:hover { border-color: rgba(197, 242, 119, 0.5); background: rgba(26, 48, 34, 0.75); }
+.sample-btn small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+.class-chip {
+  border: 1px solid var(--border-soft);
+  background: rgba(13, 25, 19, 0.72);
+  border-radius: 11px;
+  padding: 9px 11px;
+  text-align: left;
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color 0.15s;
+}
+.class-chip:hover, .class-chip.active { border-color: var(--lime); background: rgba(34, 58, 37, 0.8); }
+.class-chip strong { display: block; color: var(--lime); font-size: 12.5px; }
+.class-chip span { color: var(--muted); font-size: 11px; }
+
+/* Soil Knowledge Base */
+.info-section { margin-top: 22px; border-top: 1px solid var(--border-soft); padding-top: 18px; }
+.info-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kb-toggle {
+  display: inline-flex;
+  background: rgba(11, 22, 16, 0.75);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.kb-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.kb-toggle button.active { background: var(--lime); color: #142816; }
+.info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 12px; }
+.info-box { background: rgba(13, 25, 19, 0.72); border: 1px solid var(--border-soft); border-radius: 14px; padding: 15px; }
+.info-box.danger { border-color: rgba(248, 113, 113, 0.35); background: rgba(40, 20, 20, 0.70); }
+.info-box h3 { margin: 0 0 8px; font-size: 15px; color: var(--lime); }
+.info-box.danger h3 { color: #fca5a5; }
+.info-box ul { margin: 0; padding-left: 18px; color: #dceadc; font-size: 13px; line-height: 1.6; }
+.info-box li { margin-bottom: 5px; }
+
+.chat-log { display: flex; flex-direction: column; gap: 12px; min-height: 180px; max-height: 360px; overflow: auto; padding: 10px 0; }
+.bubble {
+  background: rgba(27, 48, 35, 0.85);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 11px 14px;
+  line-height: 1.5;
+  max-width: 88%;
+  white-space: pre-wrap;
+  font-size: 13.5px;
+}
+.bubble.user { align-self: flex-end; background: rgba(74, 108, 46, 0.85); color: var(--lime); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chips button {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  color: #dbead9;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.chat-input { display: flex; gap: 8px; align-items: flex-end; }
+.chat-input input { flex: 1; min-width: 0; margin-top: 0; }
+.chat-input button { flex-shrink: 0; }
+
+.forecast { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
+.day { background: rgba(15, 29, 21, 0.72); border: 1px solid var(--border-soft); border-radius: 12px; padding: 14px 8px; text-align: center; }
+.day strong { display: block; font-size: 20px; margin: 7px 0; }
+a { color: var(--lime); }
+
+footer { margin-top: 18px; padding-top: 10px; color: rgba(210, 228, 212, 0.65); font-size: 11px; text-align: center; }
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 246px minmax(0, 1fr); }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .chart-grid, .scanner-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 780px) {
+  .app { display: block; padding: 12px; }
+  .sidebar { position: static; height: auto; margin-bottom: 14px; padding: 14px; overflow: visible; }
+  .brand { margin-bottom: 12px; }
+  .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .nav button { white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+  .nav-title, .side-footer { display: none; }
+  .side-assistant {
+    display: none;
+    position: fixed;
+    right: 12px;
+    bottom: 76px;
+    z-index: 59;
+    width: min(320px, calc(100vw - 24px));
+    max-height: 62vh;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .side-assistant.mobile-open { display: flex; }
+  .mobile-ai-fab { display: flex; }
+  .tools, .info-grid, .form-grid { grid-template-columns: 1fr; }
+  .soil-profile-body { grid-template-columns: 1fr; }
+  .forecast { grid-template-columns: repeat(2, 1fr); }
+  .field-pulse { display: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="photo-bg" aria-hidden="true"></div>
+
+<div class="app">
+
+<!-- FLOATING GLASS SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+        <path d="M7 25C3 12 15 6 27 5C27 19 20 26 8 25Z" fill="#17331e"/>
+        <path d="M6 28L23 10M13 20L13 13M17 16L23 16" stroke="#c5f277" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <strong>AgroField AI</strong>
+      <small>SMART FARM</small>
+    </div>
+  </div>
+
+  <div class="nav-title">WORKSPACE</div>
+
+  <nav class="nav">
+    <button class="active" data-page="overview"><span>▦</span>Dashboard</button>
+    <button data-page="scan"><span>◎</span>Crop Scanner</button>
+    <button data-page="soil"><span>▤</span>Soil Intelligence</button>
+    <button data-page="weather"><span>☼</span>Weather Center</button>
+    <button data-page="chat"><span>◇</span>AI Advisor</button>
+    <button data-page="yield"><span>▥</span>Yield Planner</button>
+    <button data-page="schemes"><span>▧</span>Farm Schemes</button>
+  </nav>
+
+  <!-- PERSISTENT SIDE AI VOICE ASSISTANT -->
+  <div class="side-assistant" id="sideAssistant">
+    <div class="sa-head">
+      <div class="sa-title-wrap">
+        <div class="bot-avatar">🤖</div>
+        <div>
+          <strong>AI Voice Assistant</strong>
+          <span class="sa-context" id="saContext">Page: Farm Dashboard</span>
+        </div>
+      </div>
+      <div class="sa-controls">
+        <button type="button" class="sa-icon-btn" id="saMuteBtn" onclick="toggleSideMute()" title="Toggle voice reply" aria-label="Toggle voice reply">🔊</button>
+        <button type="button" class="sa-icon-btn" onclick="stopSideSpeech()" title="Stop speaking" aria-label="Stop speaking">■</button>
+      </div>
+    </div>
+
+    <div class="sa-langs" role="group" aria-label="Assistant language">
+      <button type="button" class="active" data-sa-lang="en" onclick="setSideLang('en')">EN</button>
+      <button type="button" data-sa-lang="hi" onclick="setSideLang('hi')">हिंदी</button>
+      <button type="button" data-sa-lang="te" onclick="setSideLang('te')">తెలుగు</button>
+    </div>
+
+    <div class="sa-log" id="saLog" aria-live="polite">
+      <div class="sa-msg">🌱 Ask by mic or text in English, Hindi, or Telugu from any page.</div>
+    </div>
+
+    <div class="sa-status" id="saStatus"></div>
+
+    <form class="sa-input-row" id="saForm">
+      <input id="saInput" placeholder="Ask a question..." maxlength="600" autocomplete="off">
+      <button type="button" class="sa-mic-btn" id="saMicBtn" onclick="startSideVoice()" title="Speak question" aria-label="Speak question">🎙</button>
+      <button type="submit" class="sa-send-btn" aria-label="Send">→</button>
+    </form>
+
+    <button type="button" class="sa-expand-btn" onclick="navigate('chat')">Open full AI Advisor ↗</button>
+  </div>
+
+  <div class="side-footer">
+    <span class="dot"></span> Local workspace
+  </div>
+</aside>
+
+<button type="button" class="mobile-ai-fab" id="mobileAiFab" onclick="toggleMobileAssistant()" aria-label="Open AI Voice Assistant">🎙</button>
+
+<!-- MAIN CONTENT -->
+<main>
+  <div class="topbar">
+    <div>
+      <span class="eyebrow">FARM INTELLIGENCE</span>
+      <h1 id="pageTitle">Farm Dashboard</h1>
+      <p class="subtitle">Welcome back, Farm Manager 🌾</p>
+    </div>
+    <div class="topbar-right">
+      <div class="pill" id="todayDate">📅 Today</div>
+      <div class="pill status"><span class="dot"></span><span id="connection">Online</span></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="overview" class="view active">
+    <div class="hero">
+      <div class="hero-content">
+        <span class="tag">✦ SMART FARM WORKSPACE</span>
+        <h2>Grow smarter.<br><em>Farm better.</em></h2>
+        <p>Crop insights, soil health, and live weather together in one intelligent workspace.</p>
+        <button class="primary" onclick="navigate('scan')">Analyze a crop ↗</button>
+      </div>
+      <div class="field-pulse p1"></div>
+      <div class="field-pulse p2"></div>
+      <div class="field-pulse p3"></div>
+      <div class="hero-badge">FIELD 01</div>
+    </div>
+
+    <div class="metrics">
+      <div class="card">
+        <div class="metric-top">
+          <span class="metric-label">Temperature</span>
+          <span class="icon blue">☼</span>
+        </div>
+        <div class="metric-value" id="tempMetric">—</div>
+        <div class="metric-foot">
+          <span id="weatherStatus">Load live weather</span>
+          <span id="humidityFoot"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="metric-top">
+          <span class="metric-label">Soil pH</span>
+          <span class="icon green">▤</span>
+        </div>
+        <div class="metric-value" id="phMetric">6.5</div>
+        <div class="metric-foot">
+          <span>Good / Optimal</span>
+          <span class="mini-dots">
+            <i style="background:var(--lime)"></i>
+            <i style="background:var(--green)"></i>
+            <i style="background:var(--orange)"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="metric-top">
+          <span class="metric-label">Farm Area</span>
+          <span class="icon">▥</span>
+        </div>
+        <div class="metric-value" id="areaMetric">1 ha</div>
+        <div class="metric-foot"><span>Planning input</span></div>
+      </div>
+
+      <div class="card">
+        <div class="metric-top">
+          <span class="metric-label">Harvest Estimate</span>
+          <span class="icon orange">◇</span>
+        </div>
+        <div class="metric-value" id="yieldMetric">3 t</div>
+        <div class="metric-foot"><span>Based on input rate</span></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Weather Outlook</h3>
+            <div class="muted">Five-day temperature forecast</div>
+          </div>
+          <button class="secondary" onclick="navigate('weather')">Open Weather Center ↗</button>
+        </div>
+        <div id="chartArea">
+          <svg class="chart" viewBox="0 0 420 155">
+            <defs>
+              <linearGradient id="chartFill" x2="0" y2="1">
+                <stop stop-color="#c5f277" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#c5f277" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(255,255,255,0.10)" stroke-dasharray="4 5">
+              <path d="M0 28H420M0 68H420M0 108H420M0 148H420"/>
+            </g>
+            <path d="M0 112 Q55 95 105 102 T210 72 T315 84 L420 42 V148 H0Z" fill="url(#chartFill)"/>
+            <path d="M0 112 Q55 95 105 102 T210 72 T315 84 L420 42" fill="none" stroke="#c5f277" stroke-width="2.8"/>
+            <circle cx="105" cy="102" r="4" fill="#c5f277"/>
+            <circle cx="210" cy="72" r="4" fill="#c5f277"/>
+            <circle cx="315" cy="84" r="4" fill="#c5f277"/>
+            <circle cx="416" cy="43" r="4" fill="#c5f277"/>
+          </svg>
+          <div class="chart-caption">
+            <span>Illustration only</span><span>Load forecast for live data</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">Soil Nutrient Profile</h3>
+            <div class="muted">Enter lab ratings to update NPK score</div>
+          </div>
+        </div>
+        <div class="soil-profile-body">
+          <div class="ring" id="soilRing">
+            <div class="ring-inner">
+              <strong id="ringValue">72%</strong>
+              <span id="ringLabel">Example score</span>
+            </div>
+          </div>
+          <div>
+            <div class="npk-pills">
+              <div class="npk-pill med"><strong id="nBadge">—</strong><span>N</span></div>
+              <div class="npk-pill high"><strong id="pBadge">—</strong><span>P</span></div>
+              <div class="npk-pill"><strong id="kBadge">—</strong><span>K</span></div>
+            </div>
+            <div class="muted" style="margin-bottom:4px">Soil Moisture Trend</div>
+            <svg viewBox="0 0 220 46" style="width:100%;display:block">
+              <defs>
+                <linearGradient id="moistFill" x2="0" y2="1">
+                  <stop stop-color="#69d697" stop-opacity=".35"/>
+                  <stop offset="1" stop-color="#69d697" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 36 L44 28 L88 32 L132 18 L176 24 L220 12 V46 H0Z" fill="url(#moistFill)"/>
+              <path d="M0 36 L44 28 L88 32 L132 18 L176 24 L220 12" fill="none" stroke="#69d697" stroke-width="2.2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Quick Access</h2>
+    </div>
+
+    <div class="tools">
+      <button class="card tool" onclick="navigate('scan')">
+        <span class="icon">◎</span>
+        <div>
+          <h3>Crop Scanner</h3>
+          <p>Tomato Leaf Disease YOLOv8 reference.</p>
+        </div>
+      </button>
+      <button class="card tool" onclick="navigate('soil')">
+        <span class="icon green">▤</span>
+        <div>
+          <h3>Soil Analysis</h3>
+          <p>Review pH and nutrient ratings.</p>
+        </div>
+      </button>
+      <button class="card tool" onclick="navigate('chat')">
+        <span class="icon blue">◇</span>
+        <div>
+          <h3>AI Advisor</h3>
+          <p>Ask farming questions in chat.</p>
+        </div>
+      </button>
+    </div>
+
+    <div class="alert">
+      ✦ <b>Field advisory</b> — Check root-zone moisture and local weather before scheduling irrigation or fertilizer applications.
+    </div>
+  </section>
+
+  <!-- CROP SCANNER (CONNECTED TO TOMATO LEAF DISEASE YOLOv8 DATASET) -->
+  <section id="scan" class="view">
+    <div class="card panel">
+      <div class="card-head" style="flex-wrap:wrap">
+        <div>
+          <span class="eyebrow">COMPUTER VISION · YOLOv8 DATASET</span>
+          <h2>Crop image scanner</h2>
+          <p class="muted" style="margin:0">
+            Connected to <b>Tomato Leaf Disease.v6i.yolov8</b> (11 classes: 0–10) ·
+            <a href="https://platform.ultralytics.com/th-hng/datasets/tomato-leaf-diseasev6iyolov8" target="_blank" rel="noopener">Ultralytics Dataset ↗</a>
+          </p>
+        </div>
+        <span class="badge">11 Classes Loaded</span>
+      </div>
+
+      <div class="scanner-layout">
+        <!-- Left: Upload / Canvas Detection Stage -->
+        <div>
+          <div class="upload">
+            <div style="font-size:34px;color:var(--lime)">◎</div>
+            <b>Upload a tomato leaf image</b>
+            <label style="margin:8px 0">
+              <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <span class="muted">JPG, PNG or WebP · Maximum 5 MB</span>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="scanCanvas"></canvas>
+          </div>
+
+          <div class="scan-actions">
+            <button class="primary" id="scanButton" disabled onclick="analyzeCurrentImage()">
+              Analyze Leaf
+            </button>
+            <select id="manualClass" style="width:auto;margin-top:0;min-width:190px" aria-label="Select dataset class">
+              <option value="">Inspect any dataset class…</option>
+            </select>
+            <button class="secondary" type="button" onclick="clearScanner()">Clear</button>
+          </div>
+
+          <label style="margin-top:12px">
+            Optional YOLOv8 Inference API Endpoint (leave blank for local screening)
+            <input id="apiEndpoint" type="url" placeholder="e.g. http://localhost:8000/predict">
+          </label>
+
+          <div id="scanResult"></div>
+        </div>
+
+        <!-- Right: Dataset Test Samples -->
+        <div class="info-box" style="margin-top:0">
+          <h3>📂 Dataset Test Samples (with YOLO Boxes)</h3>
+          <p class="muted" style="margin:0 0 8px">
+            Click a sample from the <code>test</code> split to visualize its ground-truth bounding boxes and treatment card.
+          </p>
+          <div class="sample-list" id="sampleList"></div>
+        </div>
+      </div>
+
+      <!-- 11 Dataset Class Reference Grid -->
+      <div class="info-section">
+        <span class="eyebrow">DATASET CLASS REFERENCE (0–10)</span>
+        <h3 class="card-title" style="margin-top:4px">Tomato Leaf Disease.v6i.yolov8 Classes</h3>
+        <div class="class-grid" id="classGrid"></div>
+      </div>
+
+      <div class="alert">
+        <b>Note:</b> A browser HTML file cannot execute a trained YOLOv8 <code>.pt</code> weights file directly on its own.
+        Dataset test samples show exact ground-truth bounding boxes from your JSONL file; uploaded photos run local color-based visual screening unless you connect a live YOLOv8 API endpoint above (returning <code>{"detections":[{"class_id":2,"confidence":0.91,"box":[cx,cy,w,h]}]}</code>).
+      </div>
+    </div>
+  </section>
+
+  <!-- SOIL ANALYSIS -->
+  <section id="soil" class="view">
+    <div class="card panel">
+      <span class="eyebrow">SOIL HEALTH</span>
+      <h2>Soil intelligence</h2>
+      <p class="muted">Enter values from a soil laboratory test.</p>
+
+      <form id="soilForm">
+        <label>Soil pH
+          <input id="ph" type="number" min="0" max="14" step=".1" value="6.5" required>
+        </label>
+
+        <div class="form-grid" id="nutrientFields"></div>
+        <button class="primary" type="submit">Generate soil guidance</button>
+      </form>
+
+      <div id="soilResult" class="result" aria-live="polite"></div>
+
+      <div class="info-section" id="soilKnowledgeBase">
+        <div class="info-header">
+          <div>
+            <span class="eyebrow" id="kbEyebrow">KNOWLEDGE BASE</span>
+            <h3 class="card-title" id="kbTitle" style="margin-top:4px">Soil, Leaf, Season & Safe Fertilizer Guide</h3>
+            <p class="muted" id="kbSubtitle">Reference details to help you understand your field before planning inputs.</p>
+          </div>
+          <div class="kb-toggle" role="group" aria-label="Knowledge base language">
+            <button type="button" class="active" data-kb-lang="en" onclick="setKbLang('en')">EN</button>
+            <button type="button" data-kb-lang="te" onclick="setKbLang('te')">తెలుగు</button>
+          </div>
+        </div>
+
+        <div id="kbContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE WEATHER -->
+  <section id="weather" class="view">
+    <div class="card panel">
+      <span class="eyebrow">REAL-TIME DATA</span>
+      <h2>Weather center</h2>
+      <p class="muted">Live forecast powered by Open-Meteo.</p>
+
+      <form id="weatherForm">
+        <div class="form-grid">
+          <label>Latitude
+            <input id="lat" type="number" min="-90" max="90" step="any" value="17.385" required>
+          </label>
+          <label>Longitude
+            <input id="lon" type="number" min="-180" max="180" step="any" value="78.4867" required>
+          </label>
+        </div>
+        <p class="muted">Default location is Hyderabad, India.</p>
+        <button class="primary">Get live forecast</button>
+        <button class="secondary" type="button" onclick="locateFarm()">Use my location</button>
+      </form>
+
+      <div id="weatherResult" class="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- AI ADVISOR -->
+  <section id="chat" class="view">
+    <div class="card panel">
+      <span class="eyebrow">AGRICULTURAL ASSISTANT</span>
+      <h2>Agro AI Advisor</h2>
+      <p class="muted">Local guidance for common farming questions.</p>
+
+      <label>Response language
+        <select id="language">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="te">Telugu</option>
+        </select>
+      </label>
+
+      <div id="chatLog" class="chat-log" aria-live="polite">
+        <div class="bubble">🌱 Welcome to AgroField. Ask me about irrigation, soil, crop symptoms or planting.</div>
+      </div>
+
+      <div class="chips">
+        <button onclick="quickAsk('How should I irrigate my crop?')">Irrigation</button>
+        <button onclick="quickAsk('How do I improve soil health?')">Soil health</button>
+        <button onclick="quickAsk('My leaves have spots')">Leaf symptoms</button>
+      </div>
+
+      <form id="chatForm" class="chat-input">
+        <input id="question" placeholder="Ask a farming question..." maxlength="1000" required>
+        <button type="button" class="secondary" onclick="voiceInput()" aria-label="Voice input">🎙</button>
+        <button class="primary">Send</button>
+      </form>
+
+      <div class="alert">
+        Local responses use a small guidance library. Connect Gemini, OpenAI or LLaMA through a backend for generative conversations.
+      </div>
+    </div>
+  </section>
+
+  <!-- YIELD PLANNER -->
+  <section id="yield" class="view">
+    <div class="card panel">
+      <span class="eyebrow">HARVEST PLANNING</span>
+      <h2>Yield simulator</h2>
+      <p class="muted">Estimate harvest volume using your own planning assumptions.</p>
+
+      <form id="yieldForm">
+        <div class="form-grid">
+          <label>Area in hectares
+            <input id="area" type="number" min=".01" step="any" value="1" required>
+          </label>
+          <label>Expected yield (tonnes/hectare)
+            <input id="rate" type="number" min="0" step="any" value="3" required>
+          </label>
+        </div>
+        <label>Expected market price (₹/tonne)
+          <input id="price" type="number" min="0" value="20000" required>
+        </label>
+        <button class="primary">Calculate estimate</button>
+      </form>
+
+      <div id="yieldResult" class="result"></div>
+    </div>
+  </section>
+
+  <!-- SCHEMES -->
+  <section id="schemes" class="view">
+    <div class="card panel">
+      <span class="eyebrow">FARMER SUPPORT</span>
+      <h2>Government schemes</h2>
+      <p class="muted">Official Indian resources for farmers.</p>
+
+      <div class="card" style="margin-top:12px">
+        <h3>PM-KISAN</h3>
+        <p class="muted">Income support information and beneficiary services.</p>
+        <a href="https://pmkisan.gov.in/" target="_blank" rel="noopener">Visit official portal ↗</a>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>PM Fasal Bima Yojana</h3>
+        <p class="muted">Crop insurance information and application resources.</p>
+        <a href="https://pmfby.gov.in/" target="_blank" rel="noopener">Visit official portal ↗</a>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>Soil Health Card</h3>
+        <p class="muted">Soil testing and nutrient management information.</p>
+        <a href="https://soilhealth.dac.gov.in/" target="_blank" rel="noopener">Visit official portal ↗</a>
+      </div>
+
+      <div class="alert">
+        Check current eligibility and required documents on the official portal before applying.
+      </div>
+    </div>
+  </section>
+
+  <footer>AgroField AI · Agricultural advisory prototype · Field validation recommended</footer>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+$("todayDate").textContent = "📅 " + new Date().toLocaleDateString(undefined, {
+  month: "short", day: "numeric", year: "numeric"
+});
+
+const titles = {
+  overview: "Farm Dashboard",
+  scan: "Crop Scanner",
+  soil: "Soil Intelligence",
+  weather: "Weather Center",
+  chat: "AI Advisor",
+  yield: "Yield Planner",
+  schemes: "Farm Schemes"
+};
+
+let currentPage = "overview";
+
+function navigate(page) {
+  if (!titles[page]) page = "overview";
+  currentPage = page;
+
+  document.querySelectorAll(".view").forEach(view => {
+    view.classList.toggle("active", view.id === page);
+  });
+
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  $("pageTitle").textContent = titles[page];
+  if ($("saContext")) {
+    $("saContext").textContent = "Page: " + titles[page];
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav button").forEach(button => {
+  button.addEventListener("click", () => navigate(button.dataset.page));
+});
+
+function updateConnection() {
+  $("connection").textContent = navigator.onLine ? "Online" : "Offline";
+}
+window.addEventListener("online", updateConnection);
+window.addEventListener("offline", updateConnection);
+updateConnection();
+
+/* =========================================================
+   TOMATO LEAF DISEASE YOLOv8 DATASET INTEGRATION
+   ========================================================= */
+const TOMATO_CLASSES = {
+  0: {
+    name: "Tomato-Leaf-Disease",
+    severity: "med",
+    risk: "General",
+    color: "#f4bc74",
+    symptoms: "General diseased tomato leaf region requiring closer inspection.",
+    actions: [
+      "Capture a close-up photo in clear daylight showing both top and underside of the leaf.",
+      "Compare spots, yellowing, curling, or trails against classes 1–10 below.",
+      "Isolate heavily damaged foliage to prevent possible spread."
+    ]
+  },
+  1: {
+    name: "Bacterial Spot",
+    severity: "high",
+    risk: "High Risk",
+    color: "#f87171",
+    symptoms: "Small, dark, water-soaked spots that turn brown or black, often with yellow halos.",
+    actions: [
+      "Avoid overhead watering so leaves stay dry; water at the root zone.",
+      "Remove and dispose of severely spotted leaves away from the field.",
+      "Rotate away from tomato/chilli for 2–3 seasons and consult a local agriculture officer for approved copper/bactericide options."
+    ]
+  },
+  2: {
+    name: "Early Blight",
+    severity: "high",
+    risk: "High Risk",
+    color: "#fb923c",
+    symptoms: "Dark brown spots with concentric target-like rings, typically starting on older lower leaves.",
+    actions: [
+      "Prune affected lower leaves and apply mulch to prevent soil splash.",
+      "Maintain spacing for good airflow around the canopy.",
+      "Use compost/neem-based preventive care and consult an extension officer if lesions spread rapidly."
+    ]
+  },
+  3: {
+    name: "Healthy",
+    severity: "low",
+    risk: "Healthy",
+    color: "#69d697",
+    symptoms: "Even green color, firm structure, no visible spots, webbing, mines, or curling.",
+    actions: [
+      "Continue balanced irrigation at the root zone.",
+      "Inspect leaf undersides weekly for early whiteflies, aphids, or mites.",
+      "Maintain soil organic matter with vermicompost or well-decomposed FYM."
+    ]
+  },
+  4: {
+    name: "Late Blight",
+    severity: "high",
+    risk: "Severe Risk",
+    color: "#ef4444",
+    symptoms: "Large, irregular water-soaked dark patches that turn brown/black quickly, often with pale fungal growth in damp weather.",
+    actions: [
+      "Act quickly in cool, wet, or humid conditions as late blight spreads rapidly.",
+      "Remove and bag heavily blighted leaves/plants; do not compost infected debris.",
+      "Contact your local agricultural officer promptly for recommended management."
+    ]
+  },
+  5: {
+    name: "Leaf Mold",
+    severity: "med",
+    risk: "Moderate–High",
+    color: "#eab308",
+    symptoms: "Pale green or yellow patches on the upper leaf surface with olive-green or brownish velvety mold underneath.",
+    actions: [
+      "Lower humidity and improve airflow (especially in polyhouses/shaded beds).",
+      "Water early in the morning at the soil level, not on foliage.",
+      "Remove heavily molded lower leaves to reduce spore load."
+    ]
+  },
+  6: {
+    name: "Leaf_Miner",
+    severity: "med",
+    risk: "Moderate Pest",
+    color: "#83c9ef",
+    symptoms: "Winding pale, silvery, or dry tunnel trails etched inside the leaf tissue by larvae.",
+    actions: [
+      "Crush visible larvae inside mines on a few leaves or prune heavily mined leaves.",
+      "Install yellow sticky traps to monitor adult leaf-miner flies.",
+      "Consider neem oil / neem cake as a safer botanical deterrent."
+    ]
+  },
+  7: {
+    name: "Mosaic Virus",
+    severity: "high",
+    risk: "High (Viral)",
+    color: "#c084fc",
+    symptoms: "Mottled light-green and dark-green patchy patterns, slight leaf distortion, and stunted growth.",
+    actions: [
+      "Viral infections generally cannot be cured on an infected plant—remove severely affected plants early.",
+      "Wash hands and disinfect pruning tools after touching suspected plants.",
+      "Control insect vectors and weeds around field borders."
+    ]
+  },
+  8: {
+    name: "Septoria",
+    severity: "med",
+    risk: "Moderate–High",
+    color: "#f59e0b",
+    symptoms: "Many small circular spots with grayish-white centers and dark brown borders, usually starting on lower leaves.",
+    actions: [
+      "Remove lower infected leaves and mulch soil to block splash transmission.",
+      "Keep foliage dry by using drip or furrow irrigation.",
+      "Clear crop residue after harvest to reduce fungal carryover."
+    ]
+  },
+  9: {
+    name: "Spider Mites",
+    severity: "med",
+    risk: "Moderate Pest",
+    color: "#fb7185",
+    symptoms: "Fine yellow speckling/stippling on leaves, dry bronzing, and thin webbing on undersides in hot, dry weather.",
+    actions: [
+      "Check the underside of leaves closely for tiny moving mites and webbing.",
+      "Rinse dusty leaves gently with water and maintain steady soil moisture.",
+      "Use insecticidal soap or neem oil sprays focusing on leaf undersides."
+    ]
+  },
+  10: {
+    name: "Yellow Leaf Curl Virus",
+    severity: "high",
+    risk: "Severe (Viral)",
+    color: "#facc15",
+    symptoms: "Strong upward curling of leaf margins, yellowing edges, thickened texture, and stunted plant growth.",
+    actions: [
+      "Spread mainly by whiteflies—use yellow sticky traps and fine insect netting in nurseries.",
+      "Uproot and destroy severely curled early-stage plants to protect nearby healthy plants.",
+      "Keep field edges free of host weeds and consider resistant tomato varieties next season."
+    ]
+  }
+};
+
+/* Representative test-split entries verbatim from Tomato Leaf Disease.v6i.yolov8 */
+const DATASET_SAMPLES = [
+  {
+    label: "Yellow Leaf Curl Virus (Sample 227)",
+    file: "Yellow-Leaf-Curl-Virus-227-_JPG.rf.bae20aae206e7b0399dd1621dd2f88bf.jpg",
+    url: "https://cdn.ul.run/ap/i/00143fb12fe04f588a23bf029d5618f2.jpg?Expires=1799211600&KeyName=key-v1&Signature=2czIxFOQrKU3I8w8oz2rCograUg",
+    boxes: [[10, 0.46532, 0.45168, 0.70799, 0.80957]]
+  },
+  {
+    label: "Septoria Leaf Spot (Sample 331)",
+    file: "Septoria-Leaf-Spot-331-_JPG.rf.191c58fd73fe5b6423c0c51afcc5a10d.jpg",
+    url: "https://cdn.ul.run/ap/i/0073188ed0f97fadfcfedc739fd4f00e.jpg?Expires=1799211600&KeyName=key-v1&Signature=aLaVJRGzIugvgNGvB_LIMWXKJ0E",
+    boxes: [[8, 0.4922, 0.48437, 0.89064, 0.95312]]
+  },
+  {
+    label: "Early Blight (Sample 21)",
+    file: "earlyblight21__jpg.rf.d5a4f94c10ff1dbbed06725dbb93237a.jpg",
+    url: "https://cdn.ul.run/ap/i/014715e9b89f4e181306e497bee86ac0.jpg?Expires=1799211600&KeyName=key-v1&Signature=ssoqJgB_aBn6dk4Nf_Njqw_qKnQ",
+    boxes: [[2, 0.44482, 0.53124, 0.48341, 0.68748]]
+  },
+  {
+    label: "Late Blight (Sample 316)",
+    file: "Late-Blight-316-_JPG.rf.fac3b43bcac2178c78bde72e950f84b6.jpg",
+    url: "https://cdn.ul.run/ap/i/041c6282360c5b804f262804e2b30bb0.jpg?Expires=1799211600&KeyName=key-v1&Signature=GZ_6RTkJsBaroQK9NtAnCnhI_78",
+    boxes: [[4, 0.49755, 0.42577, 0.87013, 0.80467]]
+  },
+  {
+    label: "Leaf Mold (Sample 429)",
+    file: "Leaf-Mold-429-_JPG.rf.661b7477daef565b7dac6417b257152e.jpg",
+    url: "https://cdn.ul.run/ap/i/1903e191c844adcf40bbbdcf360d9fd2.jpg?Expires=1799211600&KeyName=key-v1&Signature=egoOTnmhbzKnjGTX1u13O2IeClk",
+    boxes: [[5, 0.56493, 0.50195, 0.62206, 0.80467]]
+  },
+  {
+    label: "Spider Mites (Sample 945)",
+    file: "Spider-Mites-945-_JPG.rf.91008ce85b82543d58336df39e147fbe.jpg",
+    url: "https://cdn.ul.run/ap/i/04b2dcf9b724f9718a30da7d0a569485.jpg?Expires=1799211600&KeyName=key-v1&Signature=WflOfBe4jKmuoVVC37M0dC0sX8Y",
+    boxes: [[9, 0.47118, 0.48487, 0.75486, 0.84862]]
+  },
+  {
+    label: "Healthy Leaf",
+    file: "Tomato_leaf_jpg.rf.e7ee8b2e3c37b1b019f72f67f9d836f7.jpg",
+    url: "https://cdn.ul.run/ap/i/86e091d942cd7e9da9f3d1be106590a2.jpg?Expires=1799211600&KeyName=key-v1&Signature=BN8mwBD5jU8A5GVNQ-UwdwK1H6I",
+    boxes: [[3, 0.50144, 0.50488, 0.97166, 0.97853]]
+  }
+];
+
+let currentLoadedImage = null;
+let currentLoadedFile = null;
+let currentSampleBoxes = null;
+
+function initScannerDatasetUI() {
+  const select = $("manualClass");
+  const grid = $("classGrid");
+  const sampleList = $("sampleList");
+
+  Object.entries(TOMATO_CLASSES).forEach(([id, info]) => {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = `${id}: ${info.name}`;
+    select.appendChild(opt);
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "class-chip";
+    chip.dataset.classId = id;
+    chip.innerHTML = `<strong>${id} · ${info.name}</strong><span>${info.risk}</span>`;
+    chip.onclick = () => showClassCard(Number(id), "Dataset class reference");
+    grid.appendChild(chip);
+  });
+
+  select.addEventListener("change", () => {
+    if (select.value !== "") {
+      showClassCard(Number(select.value), "Manual dataset class lookup");
+    }
+  });
+
+  DATASET_SAMPLES.forEach((sample, idx) => {
+    const primaryClass = TOMATO_CLASSES[sample.boxes[0][0]];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sample-btn";
+    btn.innerHTML = `
+      <div>
+        <strong>${sample.label}</strong>
+        <small>${sample.boxes.length} box(es) · class ${sample.boxes[0][0]} (${primaryClass.name})</small>
+      </div>
+      <span class="badge ${primaryClass.severity}">View</span>
+    `;
+    btn.onclick = () => loadDatasetSample(idx);
+    sampleList.appendChild(btn);
+  });
+}
+
+function drawImageWithBoxes(img, boxes = []) {
+  const canvas = $("scanCanvas");
+  const ctx = canvas.getContext("2d");
+  const w = img.naturalWidth || 512;
+  const h = img.naturalHeight || 512;
+
+  canvas.width = w;
+  canvas.height = h;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+
+  boxes.forEach(box => {
+    const clsId = Array.isArray(box) ? box[0] : box.class_id;
+    const cx = Array.isArray(box) ? box[1] : box.box[0];
+    const cy = Array.isArray(box) ? box[2] : box.box[1];
+    const bw = Array.isArray(box) ? box[3] : box.box[2];
+    const bh = Array.isArray(box) ? box[4] : box.box[3];
+    const conf = Array.isArray(box) ? null : box.confidence;
+
+    const info = TOMATO_CLASSES[clsId] || TOMATO_CLASSES[0];
+    const x = (cx - bw / 2) * w;
+    const y = (cy - bh / 2) * h;
+    const rw = bw * w;
+    const rh = bh * h;
+
+    ctx.strokeStyle = info.color;
+    ctx.lineWidth = Math.max(3, w * 0.008);
+    ctx.strokeRect(x, y, rw, rh);
+
+    const label = conf != null
+      ? `${info.name} ${(conf * 100).toFixed(0)}%`
+      : `${clsId}: ${info.name}`;
+
+    ctx.font = `bold ${Math.max(13, Math.round(w * 0.028))}px DM Sans, Arial, sans-serif`;
+    const textW = ctx.measureText(label).width;
+    const padX = 8;
+    const tagH = Math.max(22, Math.round(w * 0.048));
+    const tagY = Math.max(0, y - tagH);
+
+    ctx.fillStyle = info.color;
+    ctx.fillRect(x, tagY, textW + padX * 2, tagH);
+    ctx.fillStyle = "#0b1412";
+    ctx.fillText(label, x + padX, tagY + tagH * 0.72);
+  });
+
+  $("canvasStage").classList.add("show");
+}
+
+function loadDatasetSample(index) {
+  const sample = DATASET_SAMPLES[index];
+  currentSampleBoxes = sample.boxes;
+  currentLoadedFile = null;
+  $("scanButton").disabled = false;
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    currentLoadedImage = img;
+    drawImageWithBoxes(img, sample.boxes);
+    const primaryId = sample.boxes[0][0];
+    showClassCard(primaryId, `Dataset Ground Truth · ${sample.file}`);
+  };
+  img.onerror = () => {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#16291f";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = "#c5f277";
+    ctx.font = "bold 18px DM Sans, Arial, sans-serif";
+    ctx.fillText("Sample image unavailable offline/expired URL", 52, 238);
+    ctx.fillStyle = "#97aa9d";
+    ctx.font = "13px DM Sans, Arial, sans-serif";
+    ctx.fillText("Showing exact YOLO bounding box geometry from dataset:", 68, 266);
+
+    currentLoadedImage = c;
+    drawImageWithBoxes(c, sample.boxes);
+    showClassCard(sample.boxes[0][0], `Dataset Annotation Only · ${sample.file}`);
+  };
+  img.src = sample.url;
+}
+
+function showClassCard(classId, sourceNote, extraStats = "") {
+  const info = TOMATO_CLASSES[classId] || TOMATO_CLASSES[0];
+
+  document.querySelectorAll(".class-chip").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.classId) === classId);
+  });
+
+  const actionsHtml = info.actions.map(a => `<li>${a}</li>`).join("");
+  $("scanResult").innerHTML = `
+    <div class="diag-card">
+      <div class="diag-head">
+        <div>
+          <span class="eyebrow">${sourceNote}</span>
+          <h3 style="margin:3px 0 0;color:${info.color}">${classId}: ${info.name}</h3>
+        </div>
+        <span class="badge ${info.severity}">${info.risk}</span>
+      </div>
+      <p style="margin:6px 0;font-size:13px;color:#e5f2e6"><b>Typical symptoms:</b> ${info.symptoms}</p>
+      ${extraStats ? `<p style="margin:6px 0;font-size:12px;color:var(--muted)">${extraStats}</p>` : ""}
+      <b style="font-size:12.5px;color:var(--lime)">Recommended next steps:</b>
+      <ul>${actionsHtml}</ul>
+    </div>
+  `;
+}
+
+function runColorScreening(img) {
+  const c = document.createElement("canvas");
+  const size = 96;
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0, size, size);
+  const { data } = ctx.getImageData(0, 0, size, size);
+
+  let greenPx = 0, yellowPx = 0, brownDarkPx = 0, total = size * size;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    if (g > r * 1.12 && g > b * 1.12 && g > 55) greenPx++;
+    else if (r > 130 && g > 110 && b < 95) yellowPx++;
+    else if (r > 60 && r < 145 && g > 35 && g < 110 && b < 80) brownDarkPx++;
+  }
+
+  const gPct = Math.round((greenPx / total) * 100);
+  const yPct = Math.round((yellowPx / total) * 100);
+  const bPct = Math.round((brownDarkPx / total) * 100);
+
+  let guessId = 3;
+  if (bPct >= 22) guessId = 4;
+  else if (bPct >= 10) guessId = 2;
+  else if (yPct >= 18) guessId = 10;
+  else if (yPct >= 9) guessId = 5;
+
+  return { guessId, stats: `Local color screening: Green ~${gPct}%, Yellow ~${yPct}%, Brown/Dark ~${bPct}% (heuristic estimate only — confirm visually or connect a YOLOv8 model API).` };
+}
+
+function guessClassFromFilename(name) {
+  const s = (name || "").toLowerCase();
+  if (s.includes("curl") || s.includes("tylcv")) return 10;
+  if (s.includes("spider") || s.includes("mite")) return 9;
+  if (s.includes("septoria")) return 8;
+  if (s.includes("mosaic") || s.includes("tmv")) return 7;
+  if (s.includes("miner")) return 6;
+  if (s.includes("mold")) return 5;
+  if (s.includes("late") && s.includes("blight")) return 4;
+  if (s.includes("healthy")) return 3;
+  if (s.includes("early") && s.includes("blight")) return 2;
+  if (s.includes("bact")) return 1;
+  return null;
+}
+
+async function analyzeCurrentImage() {
+  if (!currentLoadedImage) return;
+
+  if (currentSampleBoxes && !currentLoadedFile) {
+    drawImageWithBoxes(currentLoadedImage, currentSampleBoxes);
+    showClassCard(currentSampleBoxes[0][0], "Dataset Ground Truth");
+    return;
+  }
+
+  const endpoint = $("apiEndpoint").value.trim();
+  if (endpoint && currentLoadedFile) {
+    $("scanResult").innerHTML = `<div class="diag-card"><span class="muted">Sending image to YOLOv8 API…</span></div>`;
+    try {
+      const formData = new FormData();
+      formData.append("file", currentLoadedFile);
+      const res = await fetch(endpoint, { method: "POST", body: formData });
+      if (!res.ok) throw new Error("API returned " + res.status);
+      const json = await res.json();
+      const detections = json.detections || [];
+      drawImageWithBoxes(currentLoadedImage, detections);
+      if (detections.length) {
+        const top = detections.sort((a, b) => (b.confidence || 0) - (a.confidence || 0))[0];
+        showClassCard(
+          top.class_id,
+          `Live YOLOv8 API · ${detections.length} detection(s)`,
+          `Top confidence: ${((top.confidence || 0) * 100).toFixed(1)}%`
+        );
+      } else {
+        showClassCard(3, "Live YOLOv8 API · No disease boxes returned");
+      }
+      return;
+    } catch (err) {
+      $("scanResult").innerHTML = `<div class="diag-card"><span style="color:var(--red)">API error: ${err.message}. Falling back to local screening.</span></div>`;
+    }
+  }
+
+  const fileMatch = currentLoadedFile ? guessClassFromFilename(currentLoadedFile.name) : null;
+  const screen = runColorScreening(currentLoadedImage);
+  const finalId = fileMatch !== null ? fileMatch : screen.guessId;
+
+  drawImageWithBoxes(currentLoadedImage, []);
+  showClassCard(
+    finalId,
+    fileMatch !== null ? "Filename Match + Local Screening" : "Local Color Screening Estimate",
+    screen.stats
+  );
+}
+
+function clearScanner() {
+  $("photo").value = "";
+  $("canvasStage").classList.remove("show");
+  $("scanButton").disabled = true;
+  $("scanResult").innerHTML = "";
+  $("manualClass").value = "";
+  currentLoadedImage = null;
+  currentLoadedFile = null;
+  currentSampleBoxes = null;
+  document.querySelectorAll(".class-chip").forEach(el => el.classList.remove("active"));
+}
+
+$("photo").addEventListener("change", event => {
+  const file = event.target.files[0];
+  $("scanResult").innerHTML = "";
+  currentSampleBoxes = null;
+
+  if (!file) {
+    clearScanner();
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    $("scanResult").innerHTML = `<div class="diag-card"><span style="color:var(--red)">Please select an image smaller than 5 MB.</span></div>`;
+    event.target.value = "";
+    $("scanButton").disabled = true;
+    return;
+  }
+
+  currentLoadedFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      currentLoadedImage = img;
+      drawImageWithBoxes(img, []);
+      $("scanButton").disabled = false;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+initScannerDatasetUI();
+
+/* SOIL INPUTS */
+["Nitrogen", "Phosphorus", "Potassium"].forEach((name, index) => {
+  const key = ["n", "p", "k"][index];
+  const label = document.createElement("label");
+  label.textContent = name;
+  const select = document.createElement("select");
+  select.id = key;
+
+  ["Unknown", "Low", "Medium", "High"].forEach(value => {
+    const option = document.createElement("option");
+    option.value = value.toLowerCase();
+    option.textContent = value;
+    select.appendChild(option);
+  });
+
+  label.appendChild(select);
+  $("nutrientFields").appendChild(label);
+});
+
+$("soilForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const ph = Number($("ph").value);
+  const notes = [];
+
+  if (ph < 5.5) {
+    notes.push("Acidic soil. Ask a soil lab about crop-specific lime requirements.");
+  } else if (ph > 7.5) {
+    notes.push("Alkaline soil. Check micronutrient availability with a local agronomist.");
+  } else {
+    notes.push("The pH is broadly suitable for many crops. Confirm your crop's target range.");
+  }
+
+  const labelMap = { unknown: "—", low: "Low", medium: "Med", high: "High" };
+
+  ["n", "p", "k"].forEach(key => {
+    const rating = $(key).value;
+    $(key + "Badge").textContent = labelMap[rating];
+    if (rating === "low") {
+      notes.push(key.toUpperCase() + " is low. Confirm a crop-specific fertilizer recommendation.");
+    } else if (rating === "high") {
+      notes.push("Avoid unnecessary " + key.toUpperCase() + " inputs.");
+    } else if (rating === "unknown") {
+      notes.push("Obtain a lab rating for " + key.toUpperCase() + ".");
+    }
+  });
+
+  notes.push("For organic management, consider tested compost and suitable rotations.");
+
+  $("soilResult").textContent = notes.join("\n\n");
+  $("phMetric").textContent = ph.toFixed(1);
+
+  const known = ["n", "p", "k"].filter(k => $(k).value !== "unknown").length;
+  const percent = Math.round(known / 3 * 100);
+
+  $("soilRing").style.background =
+    `conic-gradient(var(--lime) 0 ${percent}%, rgba(255,255,255,0.14) ${percent}% 100%)`;
+  $("ringValue").textContent = percent + "%";
+  $("ringLabel").textContent = "NPK rated";
+});
+
+/* SOIL KNOWLEDGE BASE (EN / TE TOGGLE) */
+const soilKbData = {
+  en: {
+    eyebrow: "KNOWLEDGE BASE",
+    title: "Soil, Leaf, Season & Safe Fertilizer Guide",
+    subtitle: "Reference details to help you understand your field before planning inputs.",
+    cards: [
+      {
+        heading: "🪨 Types of Soils",
+        items: [
+          ["Black Soil (Regur):", "Holds moisture well; swells when wet and cracks when dry. Suits cotton, soybean, pulses, and jowar."],
+          ["Red Soil:", "Porous with good drainage, typically lower in nitrogen. Good for groundnut, millets, chilli, and pulses with compost."],
+          ["Alluvial Soil:", "River-deposited and very fertile. Ideal for paddy, wheat, sugarcane, maize, and vegetables."],
+          ["Laterite Soil:", "Found in high-rainfall areas; slightly acidic. Commonly used for cashew, coffee, tea, and mango."],
+          ["Loamy Soil:", "Balanced mix of sand, silt, and clay. Suitable for most vegetables, fruits, and field crops."],
+          ["Sandy Soil:", "Drains water quickly and needs frequent organic matter. Suits watermelon, carrot, and groundnut."]
+        ]
+      },
+      {
+        heading: "🌿 Types of Leaves",
+        items: [
+          ["Broadleaf (Dicot):", "Wider leaves with net-like veins (cotton, chilli, tomato). Watch undersides for whiteflies, aphids, and curling."],
+          ["Narrow / Grass Leaf (Monocot):", "Long leaves with parallel veins (paddy, maize, wheat). Early stress often shows as yellow tips or streaks."],
+          ["Waxy / Smooth Leaves:", "Natural water-repellent surface (cabbage, citrus). Inspect closely for fungal spots or leaf-miner trails."],
+          ["Hairy / Pubescent Leaves:", "Fine hairs reduce moisture loss (brinjal, okra), though powdery mildew and aphids can still cling to them."]
+        ]
+      },
+      {
+        heading: "⚠️ Worst-Case Leaf Contamination",
+        className: "danger",
+        items: [
+          ["Severe Fungal Blight / Blast:", "Lesions merge until entire leaves dry out and collapse, causing heavy yield loss."],
+          ["Viral Leaf Curl / Mosaic:", "Spread by whiteflies or thrips. Generally cannot be cured per plant once established—uproot severely infected plants early."],
+          ["Bacterial Wilt & Blight:", "Water-soaked streaks and sudden green-leaf wilting that spread fast in wet field conditions."],
+          ["Heavy Mold / Mycotoxin Risk:", "Black, slimy, or powdery mold on leaves and damp grain can contain harmful fungal toxins. Do not consume or feed heavily moldy residue to livestock."]
+        ]
+      },
+      {
+        heading: "📅 Seasonal Weather & Best Crops",
+        items: [
+          ["Kharif (Monsoon, Jun–Oct):", "Warm, humid, high rainfall. Best suited for paddy, cotton, maize, red gram, soybean, groundnut, and chilli."],
+          ["Rabi (Winter, Nov–Mar):", "Cool, drier weather with controlled irrigation. Suits wheat, chickpea, mustard, sunflower, onion, and tomato."],
+          ["Zaid (Summer, Mar–Jun):", "Hot, sunny weather requiring steady irrigation and mulching. Suits watermelon, cucumber, moong dal, and fodder crops."]
+        ]
+      }
+    ],
+    safeCard: {
+      heading: "♻️ Fertilizers Not Harmful to Humans (Organic & Safe Options)",
+      items: [
+        ["Vermicompost:", "Earthworm-processed organic manure rich in micronutrients and beneficial microbes with no synthetic chemical residue."],
+        ["Farmyard Manure (FYM) & Compost:", "Well-decomposed dung and crop residue that improve moisture retention and soil structure."],
+        ["Biofertilizers (Rhizobium, Azotobacter, PSB):", "Naturally occurring microbes that help fix nitrogen and unlock phosphorus."],
+        ["Neem Cake:", "Organic nitrogen source that also helps suppress soil-borne nematodes and certain pests."],
+        ["Green Manure & Jeevamrutham:", "Legumes ploughed into soil (e.g., dhaincha/sunhemp) and fermented natural inputs boost soil biology safely."],
+        ["Wood Ash & Bone Meal:", "Untreated wood ash supplies potassium and buffers acidic soil; bone meal releases phosphorus slowly. Still wear gloves and wash hands after handling any soil input."]
+      ]
+    }
+  },
+  te: {
+    eyebrow: "సమాచార కేంద్రం",
+    title: "నేలలు, ఆకులు, సీజన్లు & సురక్షిత ఎరువుల గైడ్",
+    subtitle: "ఎరువులు మరియు పంట ప్రణాళికకు ముందు మీ పొలాన్ని అర్థం చేసుకోవడానికి అవసరమైన వివరాలు.",
+    cards: [
+      {
+        heading: "🪨 నేల రకాలు (Types of Soils)",
+        items: [
+          ["నల్లరేగడి నేల (Black / Regur):", "తేమను బాగా నిల్వ ఉంచుతుంది. పత్తి, సోయాబీన్, పప్పుధాన్యాలు మరియు జొన్నలకు అనుకూలం."],
+          ["ఎర్ర నేల (Red Soil):", "మంచి నీటి పారుదల ఉంటుంది; నత్రజని సాధారణంగా తక్కువ. కంపోస్ట్‌తో వేరుశనగ, చిరుధాన్యాలు, మిర్చి, పప్పుధాన్యాలకు మంచిది."],
+          ["ఒండ్రు నేల (Alluvial Soil):", "నదుల ద్వారా చేరిన సారవంతమైన నేల. వరి, గోధుమ, చెరకు, మొక్కజొన్న మరియు కూరగాయలకు శ్రేష్టం."],
+          ["లేటరైట్ నేల (Laterite Soil):", "అధిక వర్షపాత ప్రాంతాల్లో ఉంటుంది; కొద్దిగా ఆమ్ల స్వభావం. జీడిమామిడి, కాఫీ, టీ, మామిడి పంటలకు వాడతారు."],
+          ["లోమీ నేల (Loamy Soil):", "ఇసుక, ఒండ్రు, బంకమట్టి సమపాళ్లలో ఉంటాయి. చాలా కూరగాయలు, పండ్లు మరియు పొలం పంటలకు అనుకూలం."],
+          ["ఇసుక నేల (Sandy Soil):", "నీరు త్వరగా ఆరిపోతుంది; సేంద్రీయ ఎరువు తరచుగా అవసరం. పుచ్చకాయ, క్యారెట్, వేరుశనగకు మంచిది."]
+        ]
+      },
+      {
+        heading: "🌿 ఆకుల రకాలు (Types of Leaves)",
+        items: [
+          ["వెడల్పాటి ఆకులు (Dicot):", "వల లాంటి ఈనెలతో ఉంటాయి (పత్తి, మిర్చి, టమాటా). ఆకు కింద తెల్లదోమ, పేనుబంక, ఆకు ముడుతను గమనించండి."],
+          ["సన్నని/గడ్డి జాతి ఆకులు (Monocot):", "సమాంతర ఈనెలతో పొడవుగా ఉంటాయి (వరి, మొక్కజొన్న, గోధుమ). ఒత్తిడి ముందుగా పసుపు కొనలుగా కనిపిస్తుంది."],
+          ["మైనాపు పూత ఆకులు (Waxy):", "సహజంగా నీరు నిలవని ఉపరితలం (క్యాబేజీ, నిమ్మ). శిలీంధ్ర మచ్చలు లేదా ఆకు తొలుచు పురుగు గుర్తులను పరిశీలించండి."],
+          ["నూగు గల ఆకులు (Hairy):", "సన్నని నూగు తేమ నష్టాన్ని తగ్గిస్తుంది (వంకాయ, బెండ); బూడిద తెగులు మరియు పేనుబంకపై నిఘా ఉంచండి."]
+        ]
+      },
+      {
+        heading: "⚠️ తీవ్రమైన ఆకు కాలుష్యం (Worst-Case)",
+        className: "danger",
+        items: [
+          ["తీవ్రమైన అగ్గి / ఆకు మచ్చ తెగులు:", "మచ్చలు కలిసిపోయి ఆకులన్నీ ఎండిపోతాయి, దీనివల్ల భారీ దిగుబడి నష్టం జరుగుతుంది."],
+          ["వైరల్ ఆకు ముడుత / మొజాయిక్:", "తెల్లదోమ, తామర పురుగుల ద్వారా వ్యాపిస్తుంది. ఒకసారి వస్తే ఆ మొక్క పూర్తిగా కోలుకోవడం కష్టం—తీవ్రంగా సోకిన మొక్కలను ముందుగానే తొలగించండి."],
+          ["బ్యాక్టీరియల్ ఎండు తెగులు:", "నీటి మచ్చలు మరియు ఆకులు అకస్మాత్తుగా వాడిపోవడం; తడి పొలాల్లో వేగంగా వ్యాపిస్తుంది."],
+          ["తీవ్రమైన బూజు / మైకోటాక్సిన్ ప్రమాదం:", "నల్లటి లేదా జిగురు బూజు పట్టిన ఆకులు మరియు తడి ధాన్యంలో హానికర విషాలు ఉండవచ్చు. వాటిని తినడానికి లేదా పశువులకు వేయడానికి వాడకండి."]
+        ]
+      },
+      {
+        heading: "📅 సీజన్ల వారీ వాతావరణం & పంటలు",
+        items: [
+          ["ఖరీఫ్ (వర్షాకాలం, జూన్–అక్టోబర్):", "వెచ్చగా, తేమగా, అధిక వర్షపాతం. వరి, పత్తి, మొక్కజొన్న, కంది, సోయాబీన్, వేరుశనగ, మిర్చికి అనుకూలం."],
+          ["రబీ (చలికాలం, నవంబర్–మార్చి):", "చల్లగా, పొడిగా, నియంత్రిత నీటిపారుదల. గోధుమ, శనగ, ఆవాలు, పొద్దుతిరుగుడు, ఉల్లి, టమాటాకు మంచిది."],
+          ["జయాద్ (వేసవికాలం, మార్చి–జూన్):", "అధిక ఎండ; నిరంతర నీటిపారుదల, మల్చింగ్ అవసరం. పుచ్చకాయ, దోసకాయ, పెసలు, పశుగ్రాసానికి అనుకూలం."]
+        ]
+      }
+    ],
+    safeCard: {
+      heading: "♻️ మనుషులకు హాని లేని ఎరువులు (సేంద్రీయ & సురక్షిత ఎంపికలు)",
+      items: [
+        ["వర్మికంపోస్ట్ (వానపాముల ఎరువు):", "రసాయన అవశేషాలు లేకుండా సూక్ష్మపోషకాలు మరియు ఉపయోగకర సూక్ష్మజీవులను అందిస్తుంది."],
+        ["పశువుల ఎరువు (FYM) & కంపోస్ట్:", "బాగా కుళ్లిన పేడ మరియు పంట అవశేషాలు నేలలో తేమ నిల్వను, సారాన్ని పెంచుతాయి."],
+        ["జీవ ఎరువులు (Rhizobium, Azotobacter, PSB):", "గాలిలోని నత్రజనిని స్థిరీకరించి, నేలలోని భాస్వరాన్ని మొక్కలకు అందిస్తాయి."],
+        ["వేప పిండి (Neem Cake):", "సేంద్రీయ నత్రజనిని అందిస్తూ నేలలోని నులిపురుగులు మరియు కొన్ని తెగుళ్లను తగ్గిస్తుంది."],
+        ["పచ్చిరొట్ట ఎరువు & జీవామృతం:", "జీలుగ/జనుము వంటి పంటలను కలియదున్నడం, జీవామృతం వాడటం నేల జీవశక్తిని సురక్షితంగా పెంచుతాయి."],
+        ["కట్టెల బూడిద & బోన్ మీల్:", "బూడిద పొటాషియం అందించి ఆమ్ల నేలను సమతుల్యం చేస్తుంది; బోన్ మీల్ భాస్వరాన్ని నెమ్మదిగా ఇస్తుంది. గమనిక: ఏ ఎరువు వాడినా చేతి తొడుగులు ధరించి చేతులు శుభ్రంగా కడుక్కోండి."]
+      ]
+    }
+  }
+};
+
+function renderKbCard(card, extraStyle = "") {
+  const box = document.createElement("div");
+  box.className = "info-box" + (card.className ? " " + card.className : "");
+  if (extraStyle) box.style.cssText = extraStyle;
+
+  const h3 = document.createElement("h3");
+  h3.textContent = card.heading;
+  box.appendChild(h3);
+
+  const ul = document.createElement("ul");
+  card.items.forEach(([label, desc]) => {
+    const li = document.createElement("li");
+    const b = document.createElement("b");
+    b.textContent = label + " ";
+    li.append(b, desc);
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  return box;
+}
+
+function setKbLang(lang) {
+  const data = soilKbData[lang] || soilKbData.en;
+  $("kbEyebrow").textContent = data.eyebrow;
+  $("kbTitle").textContent = data.title;
+  $("kbSubtitle").textContent = data.subtitle;
+
+  document.querySelectorAll("[data-kb-lang]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.kbLang === lang);
+  });
+
+  const container = $("kbContent");
+  container.replaceChildren();
+
+  const grid = document.createElement("div");
+  grid.className = "info-grid";
+  data.cards.forEach(card => grid.appendChild(renderKbCard(card)));
+
+  container.appendChild(grid);
+  container.appendChild(renderKbCard(data.safeCard, "margin-top:13px"));
+}
+
+setKbLang("en");
+
+/* LIVE WEATHER */
+$("weatherForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const lat = $("lat").value;
+  const lon = $("lon").value;
+
+  $("weatherResult").textContent = "Loading live forecast…";
+
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    current: "temperature_2m,relative_humidity_2m",
+    daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    timezone: "auto",
+    forecast_days: "5"
+  });
+
+  try {
+    const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params);
+    if (!response.ok) throw new Error("Weather service unavailable.");
+
+    const data = await response.json();
+    $("tempMetric").textContent = data.current.temperature_2m + "°C";
+    $("weatherStatus").textContent = "Live · Open-Meteo";
+    $("humidityFoot").textContent = `💧 ${data.current.relative_humidity_2m}%`;
+
+    const result = $("weatherResult");
+    result.replaceChildren();
+
+    const summary = document.createElement("p");
+    summary.textContent =
+      `Current temperature ${data.current.temperature_2m}°C · Humidity ${data.current.relative_humidity_2m}%`;
+    result.appendChild(summary);
+
+    const days = document.createElement("div");
+    days.className = "forecast";
+
+    data.daily.time.forEach((date, i) => {
+      const day = document.createElement("div");
+      day.className = "day";
+
+      const name = document.createElement("div");
+      name.textContent = new Date(date + "T12:00:00")
+        .toLocaleDateString(undefined, { weekday: "short" });
+
+      const temp = document.createElement("strong");
+      temp.textContent = data.daily.temperature_2m_max[i] + "°";
+
+      const rain = document.createElement("small");
+      rain.textContent = "Rain " + data.daily.precipitation_probability_max[i] + "%";
+
+      day.append(name, temp, rain);
+      days.appendChild(day);
+    });
+
+    result.appendChild(days);
+
+    const advice = document.createElement("p");
+    if (data.daily.temperature_2m_min.some(t => t <= 2)) {
+      advice.textContent = "Possible frost risk. Check local advisories.";
+    } else if (data.daily.precipitation_probability_max.some(p => p >= 65)) {
+      advice.textContent = "Rain is likely. Check soil moisture before irrigating.";
+    } else {
+      advice.textContent = "Monitor soil moisture and local conditions before field work.";
+    }
+    result.appendChild(advice);
+
+    drawWeatherChart(data.daily);
+  } catch (error) {
+    $("weatherResult").textContent =
+      "Could not load weather. Check your internet connection and coordinates.";
+  }
+});
+
+function drawWeatherChart(daily) {
+  const values = daily.temperature_2m_max;
+  const min = Math.min(...values) - 2;
+  const max = Math.max(...values) + 2;
+
+  const points = values.map((v, i) => {
+    const x = 18 + i * 96;
+    const y = 132 - ((v - min) / (max - min)) * 105;
+    return { x, y, v, date: daily.time[i] };
+  });
+
+  const linePath = "M" + points.map(p => `${p.x},${p.y}`).join(" L");
+  const dots = points
+    .map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#c5f277" stroke="#0c1712" stroke-width="2"/>`)
+    .join("");
+  const labels = points
+    .map(p => {
+      const day = new Date(p.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short" });
+      return `<span>${day} ${Math.round(p.v)}°</span>`;
+    })
+    .join("");
+
+  $("chartArea").innerHTML = `
+    <svg class="chart" viewBox="0 0 420 155">
+      <defs>
+        <linearGradient id="liveFill" x2="0" y2="1">
+          <stop stop-color="#c5f277" stop-opacity=".38"/>
+          <stop offset="1" stop-color="#c5f277" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g stroke="rgba(255,255,255,0.10)" stroke-dasharray="4 5">
+        <path d="M0 28H420M0 68H420M0 108H420M0 148H420"/>
+      </g>
+      <path d="${linePath} L402,148 L18,148 Z" fill="url(#liveFill)"/>
+      <path d="${linePath}" fill="none" stroke="#c5f277" stroke-width="3"/>
+      ${dots}
+    </svg>
+    <div class="chart-caption">${labels}</div>
+  `;
+}
+
+function locateFarm() {
+  if (!navigator.geolocation) {
+    $("weatherResult").textContent = "Geolocation is not supported in this browser.";
+    return;
+  }
+  $("weatherResult").textContent = "Getting your GPS coordinates…";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      $("lat").value = pos.coords.latitude.toFixed(4);
+      $("lon").value = pos.coords.longitude.toFixed(4);
+      $("weatherForm").requestSubmit();
+    },
+    () => {
+      $("weatherResult").textContent =
+        "Location access was denied. Enter coordinates manually or use the default Hyderabad location.";
+    },
+    { timeout: 8000 }
+  );
+}
+
+/* AI ADVISOR CHAT + VOICE */
+const advisorReplies = {
+  en: {
+    irrigate: "Check soil moisture about 5–10 cm below the surface before watering. Irrigate early morning or late evening to cut evaporation, and avoid watering if heavy rain is forecast.",
+    soil: "Start with a Soil Health Card test to check pH and NPK. Build long-term fertility with compost, vermicompost, or green manure, and rotate cereal crops with legumes.",
+    spots: "Leaf spots often indicate fungal blight or bacterial infection. Remove heavily affected lower leaves, avoid wetting foliage, keep spacing for airflow, and consult a local agriculture officer if spots spread rapidly.",
+    weather: "Open Weather Center to load the 5-day Open-Meteo forecast for Hyderabad or your GPS coordinates before scheduling irrigation or spraying.",
+    yield: "Use the Yield Planner to estimate harvest tonnes and projected gross value using your area (ha), expected yield rate, and market price (₹/tonne).",
+    scheme: "Check PM-KISAN, PM Fasal Bima Yojana, and Soil Health Card portals in the Farm Schemes section for eligibility and official documents.",
+    default: "I can help with irrigation, soil health, leaf symptoms, weather checks, yield planning, and government schemes. Ask a question by voice or text."
+  },
+  hi: {
+    irrigate: "सिंचाई से पहले 5–10 सेमी नीचे मिट्टी की नमी जांचें। वाष्पीकरण कम करने के लिए सुबह या शाम को पानी दें और भारी बारिश के पूर्वानुमान पर सिंचाई टाल दें।",
+    soil: "pH और NPK जानने के लिए मृदा स्वास्थ्य कार्ड जांच कराएं। कम्पोस्ट, वर्मीकम्पोस्ट या हरी खाद का उपयोग करें और दलहन के साथ फसल चक्र अपनाएं।",
+    spots: "पत्तों पर धब्बे फफूंद या बैक्टीरिया संक्रमण का संकेत हो सकते हैं। प्रभावित निचली पत्तियां हटाएं, हवा का संचार रखें और तेजी से फैलने पर कृषि अधिकारी से सलाह लें।",
+    weather: "सिंचाई या छिड़काव से पहले वेदर सेंटर में अपने स्थान का 5-दिन का मौसम पूर्वानुमान देखें।",
+    yield: "यील्ड प्लानर में अपना क्षेत्रफल (हेक्टेयर), अपेक्षित उपज और बाजार भाव डालकर अनुमानित आय देखें।",
+    scheme: "PM-KISAN, PM फसल बीमा योजना और मृदा स्वास्थ्य कार्ड के लिए फार्म स्कीम्स अनुभाग में आधिकारिक पोर्टल देखें।",
+    default: "मैं सिंचाई, मिट्टी स्वास्थ्य, पत्तों के लक्षण, मौसम, उपज योजना और सरकारी योजनाओं में मदद कर सकता हूँ।"
+  },
+  te: {
+    irrigate: "నీరు పెట్టే ముందు నేల 5–10 సెం.మీ లోతులో తేమను పరిశీలించండి. నీరు ఆవిరి కాకుండా ఉదయం లేదా సాయంత్రం మాత్రమే నీరు పెట్టండి.",
+    soil: "pH మరియు NPK కోసం సాయిల్ హెల్త్ కార్డ్ పరీక్ష చేయించుకోండి. కంపోస్ట్, వర్మికంపోస్ట్ లేదా పచ్చిరొట్ట ఎరువులను వాడుతూ పంట మార్పిడి పాటించండి.",
+    spots: "ఆకులపై మచ్చలు శిలీంధ్ర లేదా బ్యాక్టీరియా తెగులుకు సంకేతం కావచ్చు. దెబ్బతిన్న కింది ఆకులను తొలగించి, వ్యాప్తి ఎక్కువైతే స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.",
+    weather: "నీటిపారుదల లేదా మందుల పిచికారీకి ముందు వెదర్ సెంటర్‌లో మీ ప్రాంతపు 5 రోజుల వాతావరణ అంచనా చూడండి.",
+    yield: "యీల్డ్ ప్లానర్‌లో విస్తీర్ణం, ఆశించిన దిగుబడి మరియు మార్కెట్ ధర నమోదు చేసి మొత్తం ఆదాయాన్ని అంచనా వేయండి.",
+    scheme: "PM-KISAN, PM ఫసల్ బీమా యోజన మరియు సాయిల్ హెల్త్ కార్డ్ వివరాల కోసం ఫార్మ్ స్కీమ్స్ విభాగాన్ని చూడండి.",
+    default: "నేను నీటిపారుదల, నేల ఆరోగ్యం, ఆకు లక్షణాలు, వాతావరణం, దిగుబడి ప్రణాళిక మరియు ప్రభుత్వ పథకాలలో సహాయం చేయగలను."
+  }
+};
+
+let sideLang = "en";
+let sideMuted = false;
+
+function speakReply(text, langCode) {
+  if (sideMuted || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  const targetLang = langCode === "te" ? "te-IN" : langCode === "hi" ? "hi-IN" : "en-IN";
+  const voices = window.speechSynthesis.getVoices();
+  const match = voices.find(v => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+                voices.find(v => v.lang.toLowerCase().startsWith(langCode));
+  if (match) utter.voice = match;
+  utter.lang = targetLang;
+  window.speechSynthesis.speak(utter);
+}
+
+function stopSideSpeech() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function toggleSideMute() {
+  sideMuted = !sideMuted;
+  const btn = $("saMuteBtn");
+  btn.textContent = sideMuted ? "🔇" : "🔊";
+  btn.classList.toggle("muted", sideMuted);
+  if (sideMuted) stopSideSpeech();
+}
+
+function setSideLang(lang) {
+  sideLang = lang;
+  document.querySelectorAll("[data-sa-lang]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.saLang === lang);
+  });
+  if ($("language")) $("language").value = lang;
+  const placeholders = {
+    en: "Ask a question...",
+    hi: "अपना सवाल पूछें...",
+    te: "మీ ప్రశ్న అడగండి..."
+  };
+  $("saInput").placeholder = placeholders[lang] || placeholders.en;
+}
+
+if ($("language")) {
+  $("language").addEventListener("change", () => setSideLang($("language").value));
+}
+
+function toggleMobileAssistant() {
+  $("sideAssistant").classList.toggle("mobile-open");
+}
+
+function addSideBubble(text, role = "bot") {
+  const div = document.createElement("div");
+  div.className = role === "user" ? "sa-msg user" : "sa-msg";
+  div.textContent = text;
+  $("saLog").appendChild(div);
+  $("saLog").scrollTop = $("saLog").scrollHeight;
+}
+
+function setSideStatus(msg) {
+  const el = $("saStatus");
+  el.textContent = msg;
+  el.classList.toggle("show", Boolean(msg));
+}
+
+function addBubble(text, role = "bot") {
+  const div = document.createElement("div");
+  div.className = role === "user" ? "bubble user" : "bubble";
+  div.textContent = text;
+  $("chatLog").appendChild(div);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+}
+
+function getLocalReply(q, lang) {
+  const s = q.toLowerCase();
+  const pack = advisorReplies[lang] || advisorReplies.en;
+  if (s.includes("irrigat") || s.includes("water") || s.includes("నీరు") || s.includes("सिंच") || s.includes("पानी")) return pack.irrigate;
+  if (s.includes("soil") || s.includes("fertiliz") || s.includes("ph") || s.includes("నేల") || s.includes("ఎరువ") || s.includes("मिट्ट") || s.includes("खाद")) return pack.soil;
+  if (s.includes("spot") || s.includes("leaf") || s.includes("leaves") || s.includes("blight") || s.includes("disease") || s.includes("ఆకు") || s.includes("తెగు") || s.includes("पत्त") || s.includes("रोग")) return pack.spots;
+  if (s.includes("weather") || s.includes("rain") || s.includes("temp") || s.includes("వాతావరణ") || s.includes("వర్ష") || s.includes("मौसम") || s.includes("बारिश")) return pack.weather;
+  if (s.includes("yield") || s.includes("harvest") || s.includes("price") || s.includes("దిగుబ") || s.includes("उपज") || s.includes("भाव")) return pack.yield;
+  if (s.includes("scheme") || s.includes("kisan") || s.includes("bima") || s.includes("పథక") || s.includes("योजन")) return pack.scheme;
+  // Page-aware fallback
+  if (currentPage === "soil") return pack.soil;
+  if (currentPage === "scan") return pack.spots;
+  if (currentPage === "weather") return pack.weather;
+  if (currentPage === "yield") return pack.yield;
+  if (currentPage === "schemes") return pack.scheme;
+  return pack.default;
+}
+
+function handleSideQuestion(q) {
+  if (!q) return;
+  addSideBubble(q, "user");
+  const reply = getLocalReply(q, sideLang);
+  setTimeout(() => {
+    addSideBubble(reply, "bot");
+    speakReply(reply, sideLang);
+  }, 160);
+}
+
+$("saForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const q = $("saInput").value.trim();
+  if (!q) return;
+  $("saInput").value = "";
+  handleSideQuestion(q);
+});
+
+function startSideVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    addSideBubble("Voice input works best in Chrome or Microsoft Edge.", "bot");
+    return;
+  }
+  const btn = $("saMicBtn");
+  const rec = new SR();
+  rec.lang = sideLang === "te" ? "te-IN" : sideLang === "hi" ? "hi-IN" : "en-IN";
+  rec.interimResults = false;
+
+  btn.classList.add("listening");
+  setSideStatus(sideLang === "te" ? "వింటున్నాను..." : sideLang === "hi" ? "सुन रहा हूँ..." : "Listening...");
+
+  rec.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    $("saInput").value = transcript;
+    setSideStatus("");
+    btn.classList.remove("listening");
+    $("saInput").value = "";
+    handleSideQuestion(transcript);
+  };
+  rec.onerror = () => {
+    btn.classList.remove("listening");
+    setSideStatus("");
+    addSideBubble("Could not capture voice input. Please try again.", "bot");
+  };
+  rec.onend = () => {
+    btn.classList.remove("listening");
+    setSideStatus("");
+  };
+  rec.start();
+}
+
+function quickAsk(text) {
+  $("question").value = text;
+  $("chatForm").requestSubmit();
+}
+
+$("chatForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const q = $("question").value.trim();
+  if (!q) return;
+  const lang = $("language").value;
+  addBubble(q, "user");
+  $("question").value = "";
+
+  const reply = getLocalReply(q, lang);
+  setTimeout(() => {
+    addBubble(reply, "bot");
+    speakReply(reply, lang);
+  }, 180);
+});
+
+function voiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    addBubble("Voice input works best in Chrome or Microsoft Edge.", "bot");
+    return;
+  }
+  const rec = new SR();
+  const lang = $("language").value;
+  rec.lang = lang === "te" ? "te-IN" : lang === "hi" ? "hi-IN" : "en-IN";
+  rec.interimResults = false;
+  rec.onresult = e => {
+    $("question").value = e.results[0][0].transcript;
+    $("chatForm").requestSubmit();
+  };
+  rec.onerror = () => addBubble("Could not capture voice input. Please try again.", "bot");
+  rec.start();
+}
+
+/* YIELD SIMULATOR */
+$("yieldForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const area = Number($("area").value);
+  const rate = Number($("rate").value);
+  const price = Number($("price").value);
+
+  const totalTonnes = area * rate;
+  const revenue = totalTonnes * price;
+
+  $("areaMetric").textContent = `${area} ha`;
+  $("yieldMetric").textContent = `${totalTonnes.toFixed(1)} t`;
+
+  $("yieldResult").textContent =
+    `Estimated harvest: ${totalTonnes.toFixed(2)} tonnes\n` +
+    `Projected gross value: ₹${revenue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}\n\n` +
+    "Note: This uses your planning assumptions and does not subtract input, labor, or post-harvest costs.";
+});
+</script>
+</body>
+</html>
+```[cite: 2]
